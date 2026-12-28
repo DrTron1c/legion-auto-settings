@@ -1,0 +1,44 @@
+{
+ "appid": 1174180,
+ "name": "Red Dead Redemption 2",
+ "weight": "heavy",
+ "note": "",
+ "source": "Written for this plugin from the game's settings file format; not tested on a device",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/Documents/Rockstar Games/Red Dead Redemption 2/Settings/system.xml",
+   "format": "xml",
+   "add": false,
+   "presets": {
+    "30": {
+     "tessellation": "kSettingLevel_Medium",
+     "shadowQuality": "kSettingLevel_Medium",
+     "farShadowQuality": "kSettingLevel_Medium",
+     "reflectionQuality": "kSettingLevel_Medium",
+     "mirrorQuality": "kSettingLevel_Medium",
+     "ssao": "kSettingLevel_Medium",
+     "textureQuality": "kSettingLevel_Ultra",
+     "particleQuality": "kSettingLevel_Medium",
+     "volumetricsQuality": "kSettingLevel_Low",
+     "lightingQuality": "kSettingLevel_High",
+     "ambientLightingQuality": "kSettingLevel_Medium",
+     "taa": "kSettingLevel_Medium"
+    },
+    "60": {
+     "tessellation": "kSettingLevel_Low",
+     "shadowQuality": "kSettingLevel_Low",
+     "farShadowQuality": "kSettingLevel_Low",
+     "reflectionQuality": "kSettingLevel_Low",
+     "mirrorQuality": "kSettingLevel_Low",
+     "ssao": "kSettingLevel_Low",
+     "textureQuality": "kSettingLevel_Ultra",
+     "particleQuality": "kSettingLevel_Low",
+     "volumetricsQuality": "kSettingLevel_Low",
+     "lightingQuality": "kSettingLevel_Medium",
+     "ambientLightingQuality": "kSettingLevel_Low",
+     "taa": "kSettingLevel_Medium"
+    }
+   }
+  }
+ ]
+}

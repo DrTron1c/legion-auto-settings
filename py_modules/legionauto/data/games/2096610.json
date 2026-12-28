@@ -1,0 +1,44 @@
+{
+ "appid": 2096610,
+ "name": "Crysis 3 Remastered",
+ "weight": "heavy",
+ "note": "Ray tracing and antialiasing are kept in a file this can't change: turn ray tracing off in the game.",
+ "source": "Loadout (tested on a ROG Xbox Ally), raised for the Legion Go",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/Saved Games/Crysis3Remastered/game.cfg",
+   "format": "ini",
+   "add": true,
+   "presets": {
+    "30": {
+     "[]sys_spec_GameEffects": "3",
+     "[]sys_spec_ObjectDetail": "3",
+     "[]sys_spec_Particles": "3",
+     "[]sys_spec_PostProcessing": "3",
+     "[]sys_spec_Shading": "3",
+     "[]sys_spec_Shadows": "3",
+     "[]sys_spec_Water": "3",
+     "[]sys_spec_TextureResolution": "3",
+     "[]r_vSync": "0",
+     "[]r_TexMaxAnisotropy": "16",
+     "[]r_TexMinAnisotropy": "16",
+     "[]r_MotionBlurShutterSpeed": "0"
+    },
+    "60": {
+     "[]sys_spec_GameEffects": "2",
+     "[]sys_spec_ObjectDetail": "2",
+     "[]sys_spec_Particles": "2",
+     "[]sys_spec_PostProcessing": "2",
+     "[]sys_spec_Shading": "2",
+     "[]sys_spec_Shadows": "2",
+     "[]sys_spec_Water": "2",
+     "[]sys_spec_TextureResolution": "3",
+     "[]r_vSync": "0",
+     "[]r_TexMaxAnisotropy": "16",
+     "[]r_TexMinAnisotropy": "16",
+     "[]r_MotionBlurShutterSpeed": "0"
+    }
+   }
+  }
+ ]
+}

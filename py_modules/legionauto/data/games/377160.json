@@ -1,0 +1,40 @@
+{
+ "appid": 377160,
+ "name": "Fallout 4",
+ "weight": "medium",
+ "note": "Downtown Boston is limited by the processor and can drop below 60.",
+ "source": "Written for this plugin from the game's settings file format; not tested on a device",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/Documents/My Games/Fallout4/Fallout4Prefs.ini",
+   "format": "ini",
+   "add": false,
+   "resolution": {
+    "w": "[Display]iSize W",
+    "h": "[Display]iSize H"
+   },
+   "presets": {
+    "30": {
+     "[Display]fDirShadowDistance": "14000.0000",
+     "[Display]fShadowDistance": "14000.0000",
+     "[Display]iShadowMapResolution": "2048",
+     "[Display]iDirShadowSplits": "3",
+     "[Display]bVolumetricLightingEnable": "1",
+     "[Display]iVolumetricLightingQuality": "1",
+     "[Display]bSAOEnable": "1",
+     "[Display]iMaxAnisotropy": "16"
+    },
+    "60": {
+     "[Display]fDirShadowDistance": "3000.0000",
+     "[Display]fShadowDistance": "3000.0000",
+     "[Display]iShadowMapResolution": "2048",
+     "[Display]iDirShadowSplits": "2",
+     "[Display]bVolumetricLightingEnable": "1",
+     "[Display]iVolumetricLightingQuality": "0",
+     "[Display]bSAOEnable": "1",
+     "[Display]iMaxAnisotropy": "8"
+    }
+   }
+  }
+ ]
+}

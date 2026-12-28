@@ -1,0 +1,11 @@
+{
+  "name": "Legion Auto Settings",
+  "author": "DrTron1c",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["performance", "legion-go", "settings"],
+    "description": "Sets a game up for your Legion Go at the press of a button, with Recommended, 30 FPS and 60 FPS presets.",
+    "image": ""
+  }
+}

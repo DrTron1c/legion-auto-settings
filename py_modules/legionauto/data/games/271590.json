@@ -1,0 +1,46 @@
+{
+ "appid": 271590,
+ "name": "Grand Theft Auto V Legacy",
+ "weight": "medium",
+ "note": "",
+ "source": "Written for this plugin from the game's settings file format; not tested on a device",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/Documents/Rockstar Games/GTA V/settings.xml",
+   "format": "xml",
+   "add": false,
+   "presets": {
+    "30": {
+     "Tessellation": "2",
+     "ShadowQuality": "2",
+     "ReflectionQuality": "2",
+     "ReflectionMSAA": "0",
+     "SSAO": "2",
+     "AnisotropicFiltering": "16",
+     "MSAA": "0",
+     "TextureQuality": "2",
+     "ParticleQuality": "2",
+     "WaterQuality": "2",
+     "GrassQuality": "2",
+     "ShaderQuality": "2",
+     "PostFX": "2"
+    },
+    "60": {
+     "Tessellation": "0",
+     "ShadowQuality": "1",
+     "ReflectionQuality": "1",
+     "ReflectionMSAA": "0",
+     "SSAO": "1",
+     "AnisotropicFiltering": "16",
+     "MSAA": "0",
+     "TextureQuality": "2",
+     "ParticleQuality": "1",
+     "WaterQuality": "1",
+     "GrassQuality": "1",
+     "ShaderQuality": "2",
+     "PostFX": "1"
+    }
+   }
+  }
+ ]
+}

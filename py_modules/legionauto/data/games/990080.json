@@ -1,0 +1,42 @@
+{
+ "appid": 990080,
+ "name": "Hogwarts Legacy",
+ "weight": "extreme",
+ "note": "The upscaler and ray tracing are kept in the save: set FSR and turn ray tracing off in the game.",
+ "source": "Loadout (tested on a ROG Xbox Ally), raised for the Legion Go",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/AppData/Local/Hogwarts Legacy/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+   "format": "ini",
+   "add": true,
+   "presets": {
+    "30": {
+     "[ScalabilityGroups]sg.ViewDistanceQuality": "1",
+     "[ScalabilityGroups]sg.AntiAliasingQuality": "3",
+     "[ScalabilityGroups]sg.ShadowQuality": "1",
+     "[ScalabilityGroups]sg.PostProcessQuality": "1",
+     "[ScalabilityGroups]sg.TextureQuality": "1",
+     "[ScalabilityGroups]sg.EffectsQuality": "1",
+     "[ScalabilityGroups]sg.FoliageQuality": "1",
+     "[ScalabilityGroups]sg.ShadingQuality": "2",
+     "[ScalabilityGroups]sg.VolumetricsQuality": "0",
+     "[ScalabilityGroups]sg.SkyQuality": "1",
+     "[ScalabilityGroups]sg.PopulationQuality": "0"
+    },
+    "60": {
+     "[ScalabilityGroups]sg.ViewDistanceQuality": "0",
+     "[ScalabilityGroups]sg.AntiAliasingQuality": "3",
+     "[ScalabilityGroups]sg.ShadowQuality": "0",
+     "[ScalabilityGroups]sg.PostProcessQuality": "0",
+     "[ScalabilityGroups]sg.TextureQuality": "0",
+     "[ScalabilityGroups]sg.EffectsQuality": "0",
+     "[ScalabilityGroups]sg.FoliageQuality": "0",
+     "[ScalabilityGroups]sg.ShadingQuality": "0",
+     "[ScalabilityGroups]sg.VolumetricsQuality": "0",
+     "[ScalabilityGroups]sg.SkyQuality": "0",
+     "[ScalabilityGroups]sg.PopulationQuality": "0"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "appid": 1627720,
+ "name": "Lies of P",
+ "weight": "medium",
+ "note": "",
+ "source": "Loadout (tested on a ROG Xbox Ally), raised for the Legion Go",
+ "files": [
+  {
+   "path": "{install_dir}/LiesofP/Saved/Config/WindowsNoEditor/GameUserSettings.ini",
+   "format": "ini",
+   "add": true,
+   "presets": {
+    "30": {
+     "[ScalabilityGroups]sg.ViewDistanceQuality": "2",
+     "[ScalabilityGroups]sg.AntiAliasingQuality": "2",
+     "[ScalabilityGroups]sg.PostProcessQuality": "2",
+     "[ScalabilityGroups]sg.ShadingQuality": "2",
+     "[ScalabilityGroups]sg.TextureQuality": "2",
+     "[ScalabilityGroups]sg.EffectsQuality": "2",
+     "[ScalabilityGroups]sg.FoliageQuality": "2",
+     "[ScalabilityGroups]sg.ShadowQuality": "1",
+     "[ScalabilityGroups]sg.ReflectionQuality": "1",
+     "[ScalabilityGroups]sg.AtmosphereQuality": "1",
+     "[ScalabilityGroups]sg.AmbientOcclusionQuality": "1",
+     "[ScalabilityGroups]sg.AnisotropyQuality": "3",
+     "[/Script/ProjectP.LGameUserSettings]FSR3Mode": "Quality",
+     "[/Script/ProjectP.LGameUserSettings]FSR3Sharpness": "0.700000",
+     "[/Script/ProjectP.LGameUserSettings]FSR3FrameInterpolation": "False",
+     "[/Script/ProjectP.LGameUserSettings]CACAOEnabled": "True",
+     "[/Script/ProjectP.LGameUserSettings]bUseVSync": "False",
+     "[/Script/ProjectP.LGameUserSettings]FrameRateLimit": "0.000000"
+    },
+    "60": {
+     "[ScalabilityGroups]sg.ViewDistanceQuality": "1",
+     "[ScalabilityGroups]sg.AntiAliasingQuality": "1",
+     "[ScalabilityGroups]sg.PostProcessQuality": "1",
+     "[ScalabilityGroups]sg.ShadingQuality": "0",
+     "[ScalabilityGroups]sg.TextureQuality": "2",
+     "[ScalabilityGroups]sg.EffectsQuality": "1",
+     "[ScalabilityGroups]sg.FoliageQuality": "1",
+     "[ScalabilityGroups]sg.ShadowQuality": "0",
+     "[ScalabilityGroups]sg.ReflectionQuality": "0",
+     "[ScalabilityGroups]sg.AtmosphereQuality": "0",
+     "[ScalabilityGroups]sg.AmbientOcclusionQuality": "0",
+     "[ScalabilityGroups]sg.AnisotropyQuality": "3",
+     "[/Script/ProjectP.LGameUserSettings]FSR3Mode": "Quality",
+     "[/Script/ProjectP.LGameUserSettings]FSR3Sharpness": "0.700000",
+     "[/Script/ProjectP.LGameUserSettings]FSR3FrameInterpolation": "False",
+     "[/Script/ProjectP.LGameUserSettings]CACAOEnabled": "True",
+     "[/Script/ProjectP.LGameUserSettings]bUseVSync": "False",
+     "[/Script/ProjectP.LGameUserSettings]FrameRateLimit": "0.000000"
+    }
+   }
+  }
+ ]
+}

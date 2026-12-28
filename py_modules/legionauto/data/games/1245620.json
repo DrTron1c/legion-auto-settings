@@ -1,0 +1,56 @@
+{
+ "appid": 1245620,
+ "name": "ELDEN RING",
+ "weight": "heavy",
+ "note": "The game never runs above 60, and dips below it in open areas.",
+ "source": "Loadout (tested on a ROG Xbox Ally), raised for the Legion Go",
+ "files": [
+  {
+   "path": "{prefix}/drive_c/users/steamuser/AppData/Roaming/EldenRing/GraphicsConfig.xml",
+   "format": "xml",
+   "add": false,
+   "presets": {
+    "30": {
+     "ScreenMode": "BORDERLESS",
+     "Auto-detectBestRenderingSettings": "OFF",
+     "QualitySetting": "CUSTOM",
+     "TextureQuality": "HIGH",
+     "Antialiasing": "HIGH",
+     "SSAO": "MEDIUM",
+     "DepthOfField": "DISABLE",
+     "MotionBlur": "DISABLE",
+     "ShadowQuality": "MEDIUM",
+     "LightingQuality": "HIGH",
+     "EffectsQuality": "MEDIUM",
+     "ReflectionQuality": "LOW",
+     "WaterSurfaceQuality": "HIGH",
+     "ShadeQuality": "MEDIUM",
+     "VolumetricEffectQuality": "MEDIUM",
+     "RaytracingQuality": "DISABLE",
+     "GIDataQuality": "MEDIUM",
+     "GrassQuality": "HIGH"
+    },
+    "60": {
+     "ScreenMode": "BORDERLESS",
+     "Auto-detectBestRenderingSettings": "OFF",
+     "QualitySetting": "CUSTOM",
+     "TextureQuality": "HIGH",
+     "Antialiasing": "HIGH",
+     "SSAO": "DISABLE",
+     "DepthOfField": "DISABLE",
+     "MotionBlur": "DISABLE",
+     "ShadowQuality": "LOW",
+     "LightingQuality": "MEDIUM",
+     "EffectsQuality": "MEDIUM",
+     "ReflectionQuality": "LOW",
+     "WaterSurfaceQuality": "HIGH",
+     "ShadeQuality": "LOW",
+     "VolumetricEffectQuality": "MEDIUM",
+     "RaytracingQuality": "DISABLE",
+     "GIDataQuality": "LOW",
+     "GrassQuality": "MEDIUM"
+    }
+   }
+  }
+ ]
+}
