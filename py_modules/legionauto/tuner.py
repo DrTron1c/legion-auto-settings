@@ -21,7 +21,7 @@ DATA_VERSION = 1  # raise when bundled values change, so games are set up again
 PARTS = ("graphics", "fps", "tdp", "resolution")
 # "on" lists the games the player set up. Everything else runs as normal, unless "auto" is switched on.
 DEFAULT_SETTINGS = {"auto": False, "on": None, "preset": "recommended", "charger": "same", "tv": "same", "games": {}, "reports": True,
-                    "check": True, "notify": True, "balance": {},
+                    "check": True, "notify": True, "updates": True, "balance": {},
                     "use": {p: True for p in PARTS}}
 # Plugins that keep writing their own power limit.
 POWER_PLUGINS = {"simpledeckytdp": "SimpleDeckyTDP", "powercontrol": "PowerControl", "powertools": "PowerTools",
@@ -444,7 +444,7 @@ class Tuner:
                                     if self.active(settings, a) and self.state.load()["games"].get(str(a), {}).get("recs"))
             settings["games"] = {a: c for a, c in settings["games"].items() if c != "off"}  # nothing left to be kept out of
         for key, value in patch.items():
-            if key in ("auto", "reports", "check", "notify") and isinstance(value, bool):
+            if key in ("auto", "reports", "check", "notify", "updates") and isinstance(value, bool):
                 settings[key] = value
             elif key == "preset" and value in recommend.CHOICES:
                 settings[key] = value

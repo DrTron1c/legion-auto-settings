@@ -123,8 +123,10 @@ async function boot(opts = {}) {
     createContext: () => ({}), useState: (v) => [v, () => {}], useEffect() {}, useMemo: (f) => f() };
   const jsx = (type, props) => ({ type, props });
   const modals = [];
+  const decky = []; // what Decky was asked to install
   const window = {
     ...s.host,
+    DeckyBackend: { call: async (...a) => { if (opts.refuses) throw new Error("no such route"); decky.push(a); } },
     SP_REACT: React,
     SP_JSX: { jsx, jsxs: jsx, Fragment: "f" },
     DFL: {
@@ -147,7 +149,8 @@ async function boot(opts = {}) {
   const T0 = Date.now();
   // While a game runs, five seconds pass in twenty milliseconds of the test, so the clock has to agree.
   const FastDate = { now: () => T0 + (Date.now() - T0) * 100 };
-  const ctx = vm.createContext({ Date: FastDate, ...window, window, console: { log() {}, error: console.error, warn() {} }, setTimeout: fast, clearTimeout, setInterval, clearInterval, btoa, Map, Set, Promise });
+  const ctx = vm.createContext({ Date: FastDate, ...window, window, console: { log() {}, error: console.error, warn() {} }, setTimeout: fast, clearTimeout, clearInterval,
+    setInterval: (f, ms, ...a) => setInterval(f, ms >= 1e6 ? ms / 6000 : ms, ...a), btoa, Map, Set, Promise });
   const code = readFileSync(root + "dist/index.js", "utf8").replace(/export\s*\{\s*(\w+) as default\s*\};?/, "globalThis.__plugin = $1;")
     .replace(/export default (\w+);?/, "globalThis.__plugin = $1;").replace(/^\/\/# sourceMappingURL.*$/m, "");
   vm.runInContext(code, ctx);
@@ -165,7 +168,7 @@ async function boot(opts = {}) {
   };
   const words = (el) => draw(el).flatMap((e) => [e.props?.title, e.props?.label, e.props?.description, e.props?.children]).filter((x) => typeof x === "string").join("\n");
   const find = (el, text) => draw(el).find((e) => [e.props?.children, e.props?.label].includes(text)) ?? assert.fail(`no "${text}" in:\n${words(el)}`);
-  return { ...s, py, toasts, plugin, modals, screen: () => words(plugin.content), at: (text) => find(plugin.content, text).props,
+  return { ...s, py, toasts, plugin, modals, decky, screen: () => words(plugin.content), at: (text) => find(plugin.content, text).props,
     press: (text) => find(plugin.content, text).props.onClick(), stop() { plugin.onDismount(); py.stop(); } };
 }
 const list = async (r) => Object.fromEntries((await r.py.call("overview")).games.map((g) => [g.appid, g]));
@@ -474,3 +477,84 @@ for (const loader of ["old", "blind"])
       r.stop();
     }
   });
+
+test("a new version is handed to Decky once, by itself, and never during a game", async () => {
+  const r = await boot({ start: "fresh" });
+  try {
+    await until(async () => (await list(r))[1174180], "backend");
+    await r.py.call("release", "9.0.0", null);
+    await r.launch(1174180);
+    await sleep(3500); // the first look, a minute after Steam starts
+    assert.equal(r.decky.length, 0);
+    assert.match(r.screen(), /Update to 9\.0\.0/); // but the button is there
+    r.quit(1174180);
+    await until(() => r.decky.length, "Decky asked");
+    const [route, file, name, version, sum, type] = r.decky[0];
+    assert.deepEqual([route, name, version, type], ["utilities/install_plugin", "Legion Auto Settings", "9.0.0", 2]);
+    assert.ok(readFileSync(new URL(file)).length > 100 && /^[0-9a-f]{64}$/.test(sum));
+    assert.deepEqual(r.toasts, ["Legion Auto Settings: Version 9.0.0 is ready."]);
+    await sleep(1200);
+    assert.equal(r.decky.length, 1); // Decky's question isn't repeated
+    r.press("Update to 9.0.0"); // unless asked for
+    await until(() => r.decky.length === 2, "asked again");
+    await until(() => /Confirm in Decky's window/.test(r.screen()), "note");
+  } finally {
+    r.stop();
+  }
+});
+
+test("Check for updates, with automatic updates off", async () => {
+  const r = await boot({ start: "fresh" });
+  const shows = (what) => until(() => what.test(r.screen()), String(what));
+  try {
+    await until(async () => (await list(r))[1174180], "backend");
+    await shows(/Check for updates/);
+    await r.py.call("change", { updates: false });
+    r.press("Check for updates");
+    await shows(/You have the newest version/);
+    await r.py.call("release", "9.0.0", "0".repeat(64)); // the file won't match this
+    r.press("Check for updates");
+    await shows(/Version 9\.0\.0 is ready/);
+    r.press("Update to 9.0.0");
+    await shows(/damaged/);
+    assert.equal(r.decky.length, 0);
+  } finally {
+    r.stop();
+  }
+});
+
+test("goes back to the version before, and says when there is none", async () => {
+  const r = await boot({ start: "fresh" });
+  const shows = (what) => until(() => what.test(r.screen()), String(what));
+  try {
+    await until(async () => (await list(r))[1174180], "backend");
+    await shows(/Works once you've updated/);
+    assert.equal(r.at("Go back to the previous version").disabled, true);
+    await r.py.call("had", "0.4.9");
+    r.press("Check for updates");
+    await shows(/Go back to version 0\.4\.9/);
+    r.press("Go back to version 0.4.9");
+    await until(() => r.decky.length, "Decky asked");
+    const [, file, , version, sum, type] = r.decky[0];
+    assert.deepEqual([version, type], ["0.4.9", 3]);
+    assert.ok(readFileSync(new URL(file)).length > 100 && /^[0-9a-f]{64}$/.test(sum));
+  } finally {
+    r.stop();
+  }
+});
+
+test("says so when Decky won't take an update", async () => {
+  const r = await boot({ start: "fresh", refuses: true });
+  const shows = (what) => until(() => what.test(r.screen()), String(what));
+  try {
+    await until(async () => (await list(r))[1174180], "backend");
+    await shows(/Check for updates/);
+    await r.py.call("release", "9.0.0", null);
+    r.press("Check for updates");
+    await shows(/Update to 9\.0\.0/);
+    r.press("Update to 9.0.0");
+    await shows(/install it by hand/);
+  } finally {
+    r.stop();
+  }
+});

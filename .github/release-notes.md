@@ -1,9 +1,9 @@
-**Every game runs as normal until you press a button.** Open the plugin, look at what it suggests for a game, and press **Adjust my settings**.
+**New: the plugin keeps itself up to date.**
 
-- Presets: Recommended, 30 FPS and 60 FPS, for one game or all of them
-- Sets in-game graphics, frame limit, power limit (TDP) and resolution, and can undo all of it
-- Separate presets for charging and for a TV, and an FPS check that corrects Recommended games
+- Looks for a new version every few hours and brings up Decky's update window when you're not playing. Can be switched off.
+- **Check for updates** button
+- **Go back** button: returns to the version you had before, also offline
 
-Not tested on a real Legion Go yet, so try it on one game first.
+Every game still runs as normal until you press **Adjust my settings**. Not tested on a real Legion Go yet, so try it on one game first.
 
-**Install:** download `legion-auto-settings.zip` below and leave it zipped. In Decky, turn on Developer mode, then Developer > Install Plugin from ZIP File.
+**Install:** download `legion-auto-settings.zip` below and leave it zipped. In Decky, turn on Developer mode, then Developer > Install Plugin from ZIP File. Your settings from an earlier version are kept.

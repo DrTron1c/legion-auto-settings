@@ -1,6 +1,6 @@
 {
   "name": "legion-auto-settings",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "One-press game settings for Lenovo Legion Go handhelds, with Recommended, 30 FPS and 60 FPS presets",
   "type": "module",
   "license": "GPL-3.0-only",

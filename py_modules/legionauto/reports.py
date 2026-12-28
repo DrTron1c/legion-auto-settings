@@ -38,7 +38,7 @@ def download(appid: int, timeout: float = 6.0) -> dict[str, Any]:
     """Blocking: run it in a thread."""
     ca = next((f for f in CA_FILES if os.path.isfile(f)), None)
     url = f"{URL}?{urllib.parse.urlencode({'appid': int(appid)})}"
-    req = urllib.request.Request(url, headers={"User-Agent": "LegionAutoSettings/0.4", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "LegionAutoSettings/0.5", "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context(cafile=ca)) as res:
             if res.status == 204:

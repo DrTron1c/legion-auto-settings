@@ -39,6 +39,7 @@ export interface Settings {
   reports: boolean;
   check: boolean;
   notify: boolean;
+  updates: boolean;
   games: Record<string, Choice>;
   use: Record<Part, boolean>;
 }
@@ -97,7 +98,7 @@ export function subscribe(l: (s: Status) => void) {
 }
 
 const log = (...a: unknown[]) => console.log("[Legion Auto Settings]", ...a);
-const toast = (title: string, body: string) => {
+export const toast = (title: string, body: string) => {
   if (status.data?.settings.notify !== false) toaster.toast({ title, body, duration: 5000 });
 };
 export const peek = (appid: number) => api.peek(appid);
@@ -326,7 +327,7 @@ export function undoAll(leftover = false) {
 }
 
 export function change(
-  patch: Partial<Record<"auto" | "reports" | "check" | "notify" | Part, boolean>> &
+  patch: Partial<Record<"auto" | "reports" | "check" | "notify" | "updates" | Part, boolean>> &
     Partial<Record<"charger" | "tv", Preset | "same">> & { preset?: Preset },
 ) {
   return enqueue(async () => {
@@ -334,7 +335,7 @@ export function change(
     await refresh();
     const [[key, value]] = Object.entries(patch);
     // Goes through the games that are set up, if any.
-    if (!["reports", "check", "notify"].includes(key) && value !== false) void sweep(true);
+    if (!["reports", "check", "notify", "updates"].includes(key) && value !== false) void sweep(true);
   });
 }
 

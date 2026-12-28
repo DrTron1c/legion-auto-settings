@@ -11,6 +11,7 @@ from legionauto import __version__, devices  # noqa: E402
 from legionauto.reports import Reports  # noqa: E402
 from legionauto.store import JsonStore  # noqa: E402
 from legionauto.tuner import DEFAULT_SETTINGS, Tuner  # noqa: E402
+from legionauto.updates import UpdateError, Updates  # noqa: E402
 
 
 def _appid(value):
@@ -23,6 +24,8 @@ class Plugin:
     async def _main(self):
         data = Path(decky.DECKY_PLUGIN_RUNTIME_DIR)
         self.lock = asyncio.Lock()
+        self.updates = Updates(JsonStore(data / "updates.json", {}), data / "update", data / "versions", __version__)
+        asyncio.get_running_loop().run_in_executor(None, self._keep_copy)
         self.tuner = Tuner(
             Path(decky.DECKY_USER_HOME),
             JsonStore(Path(decky.DECKY_PLUGIN_SETTINGS_DIR) / "settings.json", DEFAULT_SETTINGS),
@@ -32,6 +35,12 @@ class Plugin:
             Path(decky.DECKY_HOME) / "plugins",
         )
         decky.logger.info(f"Legion Auto Settings {__version__} on {self.tuner.device}")
+
+    def _keep_copy(self):
+        try:
+            self.updates.keep(Path(__file__).resolve().parent)
+        except (OSError, UpdateError) as e:
+            decky.logger.warning(f"no copy of this version kept: {e}")
 
     async def _unload(self):
         pass
@@ -99,6 +108,27 @@ class Plugin:
         """The frame rate this second, for the open panel."""
         fps, load = await asyncio.get_running_loop().run_in_executor(None, self.tuner.sensors.measure, _appid(appid), 1.0)
         return {"fps": fps, "load": load}
+
+    async def check_update(self, force=False):
+        return await asyncio.get_running_loop().run_in_executor(None, self.updates.check, bool(force))
+
+    async def update_info(self):
+        """What is known already, without asking GitHub."""
+        return await asyncio.get_running_loop().run_in_executor(None, self.updates.info)
+
+    async def prepare_update(self, back=False):
+        """{"path", "sha256", "version"} of the newer or the earlier version, or {"error"}."""
+        try:
+            prepare = self.updates.prepare_previous if back else self.updates.prepare
+            out = await asyncio.get_running_loop().run_in_executor(None, prepare)
+            decky.logger.info(f"version {out['version']} ready for Decky")
+            return out
+        except UpdateError as e:
+            decky.logger.warning(f"update: {e}")
+            return {"error": str(e)}
+
+    async def update_offered(self):
+        self.updates.offered()
 
     async def change(self, patch):
         return await self._run("change", patch)

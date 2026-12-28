@@ -41,6 +41,7 @@ import {
   type Situation,
 } from "./auto";
 import { lastPlayed, runningApp } from "./steam";
+import { checkForUpdate, installUpdate, loadUpdateInfo, startUpdates, useUpdate } from "./update";
 
 const PRESETS: { data: Preset; label: string }[] = [
   { data: "recommended", label: "Recommended" },
@@ -312,6 +313,14 @@ function Options({ data, busy }: { data: Overview; busy: boolean }) {
         />
       </PanelSectionRow>
       <PanelSectionRow>
+        <ToggleField
+          label="Update automatically"
+          description="Looks for a new version every few hours, and brings up Decky's update window when you're not playing."
+          checked={s.updates}
+          onChange={(updates) => void change({ updates })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
         <ToggleField label="Notifications" checked={s.notify} onChange={(notify) => void change({ notify })} />
       </PanelSectionRow>
       <PanelSectionRow>
@@ -332,8 +341,58 @@ function Options({ data, busy }: { data: Overview; busy: boolean }) {
           Put all originals back
         </ButtonItem>
       </PanelSectionRow>
-      <Note>{`${[data.device?.name, data.device?.chip].filter(Boolean).join(" · ")}\nVersion ${data.version}`}</Note>
+      <Note>{[data.device?.name, data.device?.chip].filter(Boolean).join(" · ")}</Note>
     </>
+  );
+}
+
+function UpdateReady() {
+  const { info, busy, installing } = useUpdate();
+  if (!info?.newer) return null;
+  return (
+    <PanelSection title="Update">
+      <PanelSectionRow>
+        <ButtonItem
+          layout="below"
+          disabled={!!busy}
+          description={installing || `You have ${info.current}. Your settings are kept.`}
+          onClick={() => void installUpdate()}
+        >
+          {busy === "downloading" ? "Downloading…" : `Update to ${info.latest}`}
+        </ButtonItem>
+      </PanelSectionRow>
+    </PanelSection>
+  );
+}
+
+function Updates({ version }: { version: string }) {
+  const { info, busy, checked, back } = useUpdate();
+  useEffect(() => void loadUpdateInfo(), []);
+  const previous = info?.previous;
+  return (
+    <PanelSection title={`Version ${version}`}>
+      <PanelSectionRow>
+        <ButtonItem layout="below" disabled={!!busy} onClick={() => void checkForUpdate()}>
+          {busy === "checking" ? "Checking…" : "Check for updates"}
+        </ButtonItem>
+      </PanelSectionRow>
+      {checked && <Note>{checked}</Note>}
+      <PanelSectionRow>
+        <ButtonItem
+          layout="below"
+          disabled={!!busy || !previous}
+          description={
+            back ||
+            (previous
+              ? `The version you had before. ${version} won't come back unless you press Update.`
+              : "Works once you've updated. The plugin keeps this version for you to return to.")
+          }
+          onClick={() => void installUpdate({ back: true })}
+        >
+          {previous ? `Go back to version ${previous}` : "Go back to the previous version"}
+        </ButtonItem>
+      </PanelSectionRow>
+    </PanelSection>
   );
 }
 
@@ -343,10 +402,17 @@ function Content() {
   useEffect(() => void refresh().catch(() => undefined), []);
   if (!data) return <Note>Loading…</Note>;
   if (!data.device)
-    return <Note>This plugin only runs on a Lenovo Legion Go, Legion Go S or Legion Go 2. Nothing was changed.</Note>;
+    return (
+      <>
+        <Note>This plugin only runs on a Lenovo Legion Go, Legion Go S or Legion Go 2. Nothing was changed.</Note>
+        <UpdateReady />
+        <Updates version={data.version} />
+      </>
+    );
   const s = data.settings;
   return (
     <>
+      <UpdateReady />
       {(busy || message) && (
         <PanelSection>
           <Note>{busy || message}</Note>
@@ -440,17 +506,18 @@ function Content() {
         </PanelSectionRow>
         {more && <Options data={data} busy={!!busy} />}
       </PanelSection>
+      <Updates version={data.version} />
     </>
   );
 }
 
 export default definePlugin(() => {
-  const stop = start();
+  const stops = [start(), startUpdates()];
   return {
     name: "Legion Auto Settings",
     titleView: <div className={staticClasses.Title}>Legion Auto Settings</div>,
     content: <Content />,
     icon: <FaSlidersH />,
-    onDismount: stop,
+    onDismount: () => stops.forEach((stop) => stop()),
   };
 });

@@ -1,6 +1,8 @@
 """A pretend SteamOS home folder with games whose settings files look like the real ones."""
+import io
 import json
 import shutil
+import zipfile
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data"
@@ -180,3 +182,19 @@ def clean(path: Path) -> None:
 
 def real_reports() -> dict:
     return json.loads((DATA / "deckverified_1091500.json").read_text())
+
+
+def update_zip(version, name="Legion Auto Settings", flags=(), folder="legion-auto-settings", extra=(), leave_out=()):
+    """A release of this plugin, as small as it can be."""
+    files = {"plugin.json": json.dumps({"name": name, "flags": list(flags)}), "package.json": json.dumps({"version": version}),
+             "main.py": "x", "dist/index.js": "x", "py_modules/legionauto/tuner.py": "x"}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for n, text in files.items():
+            if n not in leave_out:
+                z.writestr(zipfile.ZipInfo(f"{folder}/{n}"), text)
+        for n, mode in extra:
+            info = zipfile.ZipInfo(n)
+            info.external_attr = mode << 16
+            z.writestr(info, "x")
+    return buf.getvalue()

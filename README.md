@@ -85,9 +85,23 @@ before its graphics can be set, because that's when it creates its settings file
 
 1. In Decky's settings, turn on **Developer mode**.
 2. Download `legion-auto-settings.zip` from the [latest release](../../releases/latest). Leave it zipped.
-3. In Decky, under **Developer**, choose **Install Plugin from ZIP File** and pick it. To update, do the same again.
+3. In Decky, under **Developer**, choose **Install Plugin from ZIP File** and pick it.
 
 Needs SteamOS (or another Linux with Steam's Game Mode) and an up-to-date Decky Loader.
+
+## Updates
+
+From version 0.5.0 on, the plugin keeps itself up to date. Every few hours it asks GitHub for a newer release, downloads it,
+checks it, and brings up Decky's update window when you're not playing. Press the button there and it's done. Decky asks this
+before it replaces any plugin, and that question is left to you. If you turn a version down, it isn't brought up again, but
+the button for it stays at the top of the panel.
+
+- **Check for updates**, at the bottom of the panel, looks right away.
+- **Go back to version …** returns to the version you had before. It works offline, from a copy the plugin keeps.
+- **Update automatically**, under More options, switches the automatic part off.
+
+A download has to match the checksum GitHub lists for it, be complete, and be this plugin. An update that asks for root access
+is refused. Your settings and the originals for undoing are kept, both ways.
 
 ## Good to know
 
@@ -96,6 +110,7 @@ Needs SteamOS (or another Linux with Steam's Game Mode) and an up-to-date Decky 
 - A few games sync their settings file through Steam Cloud, so a change here can reach your PC.
 - Steam doesn't document the settings used here. Each is read back after writing; if a Steam update breaks one, it is left alone.
 - Privacy: with **Use Legion Go reports** on, the Steam app ID of a game is sent to deckverified.games when you set it up.
+  Looking for updates asks api.github.com for the latest release of this repository, and sends nothing about you or your games.
 
 ## Build and test
 

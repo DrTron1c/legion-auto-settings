@@ -1,4 +1,8 @@
+import hashlib
+import io
+import json
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -7,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "py_modules"), str(ROOT / "tests")]
 
 import fake  # noqa: E402
-from legionauto import check, devices, engine, fromsoft, recommend, reports as rep, sensors, words  # noqa: E402
+from legionauto import check, devices, engine, fromsoft, recommend, reports as rep, sensors, updates, words  # noqa: E402
 from legionauto.store import JsonStore  # noqa: E402
 from legionauto.tuner import DEFAULT_SETTINGS, Tuner  # noqa: E402
 
@@ -882,3 +886,193 @@ def test_list_of_changes_reads_well(rig):
     assert words.name("/data[group_name=/graphics/advanced]/options[name=ContactShadows]/value") == "Contact Shadows"
     assert words.name("[Display]iSize W") == "Width"
     assert words.value("x", "true") == "On" and words.value("x", None) == "Default"
+
+
+# ---- updates ----
+
+@pytest.fixture
+def up(tmp_path):
+    web = {"tag": "v0.6.0", "zip": fake.update_zip("0.6.0"), "asset": {}, "release": {}, "error": None, "asked": []}
+    clock = {"t": 1e9}
+
+    def fetch(url, limit, timeout=0):
+        web["asked"].append(url)
+        if web["error"]:
+            raise web["error"]
+        if url != updates.LATEST:
+            return web["zip"]
+        asset = {"name": updates.ASSET, "browser_download_url": updates.DOWNLOADS + "v0.6.0/" + updates.ASSET,
+                 "digest": "sha256:" + hashlib.sha256(web["zip"]).hexdigest(), **web["asset"]}
+        return json.dumps({"tag_name": web["tag"], "assets": [asset], **web["release"]}).encode()
+
+    u = updates.Updates(JsonStore(tmp_path / "u.json", {}), tmp_path / "update", tmp_path / "versions", "0.5.0", fetch, lambda: clock["t"])
+    u.web, u.clock = web, clock
+    return u
+
+
+def test_update_found_and_downloaded(up):
+    info = up.check()
+    assert (info["newer"], info["latest"], info["offered"], info["error"]) == (True, "0.6.0", False, "")
+    out = up.prepare()
+    assert Path(out["path"]).read_bytes() == up.web["zip"]
+    assert out["sha256"] == hashlib.sha256(up.web["zip"]).hexdigest() and out["version"] == "0.6.0"
+    up.offered()
+    assert up.info()["offered"]
+    # The next start clears the download, and once updated there's nothing newer.
+    after = updates.Updates(up.cache, up.folder, up.copies, "0.6.0", up.fetch, up.now)
+    assert not up.folder.exists() and not after.info()["newer"]
+    # A later version is offered again.
+    up.web.update(tag="v0.7.0", zip=fake.update_zip("0.7.0"))
+    info = up.check(True)
+    assert info["newer"] and not info["offered"]
+
+
+@pytest.mark.parametrize("tag, newer", [("v0.5.0", False), ("v0.4.9", False), ("v0.10.0", True), ("v1.0.0", True), ("nightly", False)])
+def test_which_version_is_newer(up, tag, newer):
+    up.web["tag"] = tag
+    assert up.check()["newer"] is newer
+
+
+def test_github_is_asked_every_six_hours_or_by_the_button(up):
+    up.check(), up.check()
+    assert len(up.web["asked"]) == 1
+    up.check(True)
+    assert len(up.web["asked"]) == 2
+    up.clock["t"] += 7 * 3600
+    up.check()
+    assert len(up.web["asked"]) == 3
+
+
+def test_a_release_whose_file_is_not_there_yet(up):
+    up.web["release"] = {"assets": []}
+    info = up.check()
+    assert not info["newer"] and info["soon"]
+    with pytest.raises(updates.UpdateError):
+        up.prepare()
+    up.web["release"] = {}
+    assert up.check()["newer"]  # asked again without waiting six hours
+
+
+@pytest.mark.parametrize("asset, release", [
+    ({"browser_download_url": "https://example.com/legion-auto-settings.zip"}, {}),
+    ({"browser_download_url": "https://github.com/someone/else/releases/download/v0.6.0/legion-auto-settings.zip"}, {}),
+    ({"digest": None}, {}), ({"digest": "md5:1"}, {}), ({"name": "other.zip"}, {}),
+    ({}, {"draft": True}), ({}, {"prerelease": True}),
+])
+def test_only_this_repos_own_finished_releases(up, asset, release):
+    up.web["asset"], up.web["release"] = asset, release
+    assert not up.check()["newer"]
+
+
+def test_no_connection_keeps_what_was_known(up):
+    up.check()
+    up.web["error"] = updates.UpdateError("Couldn't reach GitHub.")
+    info = up.check(True)
+    assert info["newer"] and info["error"] == "Couldn't reach GitHub."
+    for junk in (b"<html>", b"[]"):
+        up.web["error"], up.fetch = None, lambda *a, junk=junk: junk
+        assert "unexpected" in up.check(True)["error"]
+
+
+def test_a_changed_download_is_refused(up):
+    up.check()
+    up.web["zip"] = fake.update_zip("0.6.0", extra=[("legion-auto-settings/more.py", 0o644)])
+    with pytest.raises(updates.UpdateError, match="damaged"):
+        up.prepare()
+    assert not up.folder.exists()
+
+
+@pytest.mark.parametrize("raw, message", [
+    (b"not a zip", "damaged"),
+    (fake.update_zip("0.6.0")[:-40], "damaged"),
+    (fake.update_zip("0.6.0", leave_out=["main.py"]), "damaged"),
+    (fake.update_zip("0.6.0", folder="OtherPlugin"), "damaged"),
+    (fake.update_zip("0.6.0", extra=[("legion-auto-settings/../../x", 0o644)]), "damaged"),
+    (fake.update_zip("0.6.0", extra=[("/etc/x", 0o644)]), "damaged"),
+    (fake.update_zip("0.6.0", extra=[("legion-auto-settings/link", 0o120777)]), "damaged"),
+    (fake.update_zip("0.4.0"), "isn't the version"),
+    (fake.update_zip("0.6.0", name="Something Else"), "isn't the version"),
+    (fake.update_zip("0.6.0", flags=["root"]), "more access"),
+])
+def test_a_wrong_file_never_reaches_decky(up, raw, message):
+    up.web["zip"] = raw
+    up.check()
+    with pytest.raises(updates.UpdateError, match=message):
+        up.prepare()
+    assert not up.folder.exists()
+
+
+@pytest.mark.parametrize("url, ok", [
+    ("https://release-assets.githubusercontent.com/x", True), ("https://github.com/x", True), ("http://github.com/x", False),
+    ("https://github.com.example.org/x", False), ("https://notgithubusercontent.com/x", False), ("file:///etc/passwd", False)])
+def test_downloads_stay_on_github(url, ok):
+    assert updates._allowed(url) is ok
+
+
+def test_the_packaged_plugin_passes_its_own_check():
+    """The next version has to be installable by this one."""
+    zipped = ROOT / "out" / updates.ASSET
+    if not zipped.exists():
+        pytest.skip("run scripts/package.sh first")
+    updates.verify(zipped.read_bytes(), json.loads((ROOT / "package.json").read_text())["version"])
+
+
+def installed(folder, version):
+    """A plugin folder with this version in it."""
+    with zipfile.ZipFile(io.BytesIO(fake.update_zip(version))) as z:
+        z.extractall(folder / version)
+    return folder / version / "legion-auto-settings"
+
+
+def test_going_back(up, tmp_path):
+    def start(version):
+        u = updates.Updates(up.cache, up.folder, up.copies, version, up.fetch, up.now)
+        u.keep(installed(tmp_path, version))
+        return u
+
+    first = start("0.5.0")
+    assert first.info()["previous"] == ""
+    with pytest.raises(updates.UpdateError):
+        first.prepare_previous()
+    first.check(), first.offered()
+
+    second = start("0.6.0")
+    out = second.prepare_previous()
+    assert out["version"] == "0.5.0" and out["sha256"] == hashlib.sha256(Path(out["path"]).read_bytes()).hexdigest()
+    updates.verify(Path(out["path"]).read_bytes(), "0.5.0")
+    second.offered()
+
+    back = start("0.5.0")
+    info = back.info()
+    assert info["newer"] and info["offered"] and info["previous"] == ""  # there to press, but not brought up by itself
+    up.web.update(tag="v0.6.1", zip=fake.update_zip("0.6.1"))
+    assert not back.check(True)["offered"]  # a later version is
+
+    for v in ("0.6.1", "0.7.0", "0.10.0"):
+        last = start(v)
+    assert sorted(f.stem for f in up.copies.iterdir()) == ["0.10.0", "0.6.1", "0.7.0"]
+    assert last.previous() == "0.7.0"
+
+
+def test_a_damaged_copy_is_not_installed(up):
+    up.copies.mkdir()
+    (up.copies / "0.4.0.zip").write_bytes(b"half a file")
+    assert up.previous() == "0.4.0"
+    with pytest.raises(updates.UpdateError, match="damaged"):
+        up.prepare_previous()
+
+
+def test_the_kept_copy_is_the_packaged_plugin():
+    zipped = ROOT / "out" / updates.ASSET
+    if not zipped.exists():
+        pytest.skip("run scripts/package.sh first")
+    raw = updates.pack(ROOT)
+    assert raw == updates.pack(ROOT)
+    read = lambda data: {n: z.read(n) for z in [zipfile.ZipFile(io.BytesIO(data))] for n in z.namelist() if not n.endswith("/")}
+    assert read(raw) == read(zipped.read_bytes())
+
+
+def test_automatic_updates_can_be_switched_off(rig):
+    assert rig.settings.load()["updates"] is True
+    rig.change({"updates": False})
+    assert rig.settings.load()["updates"] is False
